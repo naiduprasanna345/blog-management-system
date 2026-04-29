@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="margin-bottom: 0.5rem;">Your Dashboard</h2>
+            <p style="color: #94a3b8; font-size: 0.9rem;">Manage and search your AI-generated blog posts.</p>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <form method="GET"
+                style="display: flex; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0.2rem 0.5rem; width: 300px;">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search posts..."
+                    style="background: transparent; border: none; color: white; padding: 0.5rem; flex: 1; outline: none;">
+                <button type="submit"
+                    style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 0.5rem;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+            </form>
+            <a href="?favourites={% if filter_fav %}false{% else %}true{% endif %}{% if query %}&q={{ query }}{% endif %}"
+                class="btn {% if filter_fav %}fav-filter-active{% else %}fav-filter-inactive{% endif %}"
+                style="display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                    fill="{% if filter_fav %}currentColor{% else %}none{% endif %}" stroke="currentColor"
+                    stroke-width="2">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                    </path>
+                </svg>
+                Favourites
+            </a>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="{% url 'create_post_manual' %}" class="btn"
+                    style="background: rgba(255,255,255,0.1); color: white;">+ Manual</a>
+                <a href="{% url 'generate_post' %}" class="btn btn-primary">+ AI Generate</a>
+            </div>
+        </div>
+    </div>
+
+    {% if posts %}
+    <div class="dashboard-grid">
+        {% for post in posts %}
+        <div class="glass-card post-card" style="position: relative;">
+            <button data-post-id="{{ post.id }}"
+                class="fav-btn js-toggle-fav {% if post.is_favourite %}is-active{% endif %}"
+                style="position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.3); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                    </path>
+                </svg>
+            </button>
+            {% if post.cover_image_url %}
+            <img src="{{ post.cover_image_url }}" alt="{{ post.title }}">
+            {% endif %}
+            <h3 style="margin-bottom: 0.5rem; font-size: 1.2rem;">{{ post.title }}</h3>
+            <p style="color: #cbd5e1; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                Topic: {{ post.topic }} • Tone: {{ post.tone }} • ⏱️ {{ post.reading_time }} min read
+            </p>
+            {% if post.summary %}
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 1rem; line-height: 1.4;">
+                {{ post.summary|truncatechars:100 }}
+            </p>
+            {% endif %}
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+                <span
+                    style="font-size: 0.8rem; padding: 0.2rem 0.5rem; background: rgba(16, 185, 129, 0.2); color: var(--success); border-radius: 4px;">
+                    SEO: {{ post.seo_score }}
+                </span>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{% url 'view_post' post.id %}" class="btn-icon" title="View"><svg width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg></a>
+                    <a href="{% url 'edit_post' post.id %}" class="btn-icon" title="Edit"><svg width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg></a>
+                    <a href="{% url 'delete_post' post.id %}" class="btn-icon" title="Delete"
+                        style="color: var(--danger);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                            </path>
+                        </svg></a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card" style="text-align: center; padding: 4rem 2rem;">
+        <p style="color: #cbd5e1; margin-bottom: 1.5rem;">You haven't generated any posts yet.</p>
+        <a href="{% url 'generate_post' %}" class="btn btn-primary">Generate Your First Post</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.js-toggle-fav');
+        if (!btn) return;
+
+        const postId = btn.dataset.postId;
+        const csrf = "{{ csrf_token }}";
+
+        try {
+            const response = await fetch(`/post/${postId}/favourite/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrf
+                }
+            });
+            const data = await response.json();
+            if (data.success) {
+                btn.classList.toggle('is-active', data.is_favourite);
+            }
+        } catch (error) {
+            console.error('Error toggling favourite:', error);
+        }
+    });
+</script>
+{% endblock %}

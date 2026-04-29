@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 0;" class="animate-fade-in">
+    <h1 class="text-gradient" style="font-size: 3.5rem; margin-bottom: 1rem; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+        Create Amazing Content in Seconds
+    </h1>
+    <p style="font-size: 1.2rem; color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem auto;">
+        Leverage the power of AI to generate high-quality, SEO-optimized blog posts with stunning images automatically.
+    </p>
+    <a href="{% url 'register' %}" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2rem;">Start Generating Now</a>
+</div>
+
+<div class="dashboard-grid animate-fade-in" style="animation-delay: 0.2s;">
+    <div class="glass-card" style="text-align:center;">
+        <h3 style="color:var(--primary); margin-bottom:1rem; font-size:1.5rem;">AI Generation</h3>
+        <p>Instantly generate full-length articles tailored to your topic and tone.</p>
+    </div>
+    <div class="glass-card" style="text-align:center;">
+        <h3 style="color:var(--secondary); margin-bottom:1rem; font-size:1.5rem;">SEO Optimized</h3>
+        <p>Real-time SEO scoring ensures your content ranks high.</p>
+    </div>
+    <div class="glass-card" style="text-align:center;">
+        <h3 style="color:var(--success); margin-bottom:1rem; font-size:1.5rem;">Auto Images</h3>
+        <p>We automatically fetch high-quality context-aware images.</p>
+    </div>
+</div>
+{% endblock %}
